@@ -37,7 +37,9 @@ cp .env.example .env
 
 ```env
 VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
-VITE_SUPABASE_ANON_KEY=YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_YOUR_KEY
+
+# หรือใช้ VITE_SUPABASE_ANON_KEY สำหรับ legacy anon key
 ```
 
 จากนั้น:
@@ -49,15 +51,17 @@ npm run dev
 
 เปิด `http://localhost:5173`
 
-## 3) อัปโหลดขึ้น GitHub และ Deploy ฟรีด้วย Cloudflare Pages
+## 3) อัปโหลดขึ้น GitHub และ Deploy บน Vercel หรือ Cloudflare Pages
 1. สร้าง GitHub repository ใหม่
-2. แตก ZIP และอัปโหลดไฟล์ทั้งหมดในโฟลเดอร์ `bluechips-maintenance` (ห้ามอัปโหลด `.env` และ `node_modules`)
-3. สมัคร/เข้าสู่ระบบ Cloudflare แล้วเลือก **Workers & Pages → Create → Pages → Connect to Git** และเลือก GitHub repository
-4. ตั้งค่า Build: Framework preset `Vite`, Build command `npm run build`, Build output directory `dist`
-5. ตั้ง Environment Variables ใน Cloudflare Pages (Production และ Preview) ให้ตรงกับ `.env`:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
-6. Deploy แล้วนำ URL `https://<project>.pages.dev` ที่ได้ไปเพิ่มใน Google Cloud OAuth Authorized JavaScript origins และ Supabase Auth URL Configuration
+2. แตก ZIP และอัปโหลดไฟล์ทั้งหมดในโฟลเดอร์ `bluechips-maintenance` (ห้ามอัปโหลด `.env`, `.env.local` และ `node_modules`)
+3. บน Vercel เลือก **Add New → Project** แล้ว Import GitHub repository นี้
+4. ตั้ง Framework Preset เป็น `Vite`, Build Command เป็น `npm run build` และ Output Directory เป็น `dist`
+5. ไปที่ **Project → Settings → Environment Variables** แล้วเพิ่มตัวแปรต่อไปนี้ให้ครบ (เลือก Production และ Preview ตามต้องการ):
+   - `VITE_SUPABASE_URL` = Project URL จาก Supabase
+   - `VITE_SUPABASE_PUBLISHABLE_KEY` = Publishable key จาก Supabase (หรือใช้ `VITE_SUPABASE_ANON_KEY` หากเป็น legacy anon key)
+6. กด Save แล้วไปที่ **Deployments** เลือก **Redeploy** deployment ล่าสุด เพื่อให้ Vite นำค่าตัวแปรไปใส่ในไฟล์หน้าเว็บตอน Build (การเพิ่มตัวแปรอย่างเดียวไม่แก้ deployment เก่าที่สร้างไปแล้ว)
+7. หากใช้ Cloudflare Pages แทน ให้ตั้ง Build command `npm run build`, Output directory `dist` และเพิ่ม Environment Variables ชื่อเดียวกันใน Production/Preview
+8. เพิ่มโดเมนเว็บจริง เช่น `https://your-project.vercel.app` ใน Google Cloud OAuth **Authorized JavaScript origins** และเพิ่ม `https://your-project.vercel.app/**` ใน Supabase **Authentication → URL Configuration → Redirect URLs**. ค่า Authorized redirect URI ใน Google ต้องเป็น Callback URL ที่ Supabase แสดงใน Google provider เท่านั้น
 
 ## 4) ข้อจำกัดของแพ็กเกจฟรีที่ต้องทราบ
 - Supabase Free ณ วันที่จัดทำเอกสาร: ฐานข้อมูล 500 MB/โปรเจกต์, Storage 1 GB, Egress 5 GB, 50,000 MAU และโปรเจกต์ Free อาจถูก pause เมื่อไม่มีการใช้งานต่อเนื่อง 1 สัปดาห์; ไม่มี automatic backups ใน Free plan โปรดตรวจหน้า Pricing ก่อนเริ่มใช้จริง เพราะโควตาอาจเปลี่ยนได้
