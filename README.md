@@ -36,6 +36,13 @@
 
 โลโก้/แบรนด์อยู่ที่ `public/brand/` (ตัดจากภาพอาคารโซลาร์รูฟท็อป) หากมีไฟล์ภาพความละเอียดสูงกว่า ให้แทนที่ไฟล์ในโฟลเดอร์นี้ได้เลย
 
+## ปลุก Supabase ทุกวัน (กัน Free plan หยุดทำงาน)
+1. รัน `supabase/keepalive.sql` ใน Supabase SQL Editor หนึ่งครั้ง
+2. GitHub → Settings → Secrets and variables → Actions → New repository secret เพิ่ม 2 ตัว:
+   `SUPABASE_URL` (Project URL) และ `SUPABASE_KEY` (Publishable/anon key)
+3. แท็บ Actions → "Supabase keep-alive" → Run workflow เพื่อทดสอบ (ต้องขึ้นสีเขียว) หลังจากนั้นรันเองทุกวัน 09:00 น.
+4. ตัวสำรอง: Vercel Cron เรียก `/api/keepalive` ทุกวัน 10:00 น. (ใช้ Environment Variables ที่ตั้งไว้แล้ว ไม่ต้องตั้งเพิ่ม)
+
 ## 2) รันบนเครื่อง
 ต้องติดตั้ง Node.js รุ่น LTS (แนะนำ Node 20 ขึ้นไป)
 
